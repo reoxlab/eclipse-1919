@@ -187,7 +187,6 @@ TEXTOS_EN_PANTALLA = [
     "FUERA DE LUGAR",
     "DONDE DEBERÍAN ESTAR",
     "DONDE SE VIERON",
-    "ESTRELLA",
     "Su luz roza el Sol y llega torcida.",
     # Escena 5: los números.
     "EINSTEIN DECÍA: 1,75″",

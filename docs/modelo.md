@@ -117,5 +117,14 @@ Medidas posteriores: el equipo del Observatorio Lick en el eclipse de
   está mucho más cerca, no porque tenga su mismo tamaño.
 - Las posiciones de las estrellas en la escena del eclipse son
   ilustrativas, no un mapa real del campo de la Hyades de 1919.
+- Geometría del diagrama de las estrellas (corregida 2026-12-04): el
+  rayo sale de la posición VERDADERA (círculo rojo, junto al limbo),
+  roza el Sol y llega a la Tierra; la posición APARENTE (estrella
+  dorada) está sobre la prolongación recta punteada del tramo final
+  del rayo, más alejada del Sol que la verdadera, porque la gravedad
+  desplaza la imagen aparente hacia afuera del Sol. La versión
+  anterior del diagrama lo tenía al revés (el rayo salía de la
+  aparente) y se corrigió con tests de geometría en
+  `tests/test_video.py`.
 - El vídeo no tiene narración (no había grabación de voz disponible);
   todo el contenido está en texto en pantalla, en español.

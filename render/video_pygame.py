@@ -316,6 +316,34 @@ def dibujar_rayo_curvo(surf, puntos, color, grosor=7):
     pygame.draw.circle(surf, _color(BLANCO), (int(x), int(y)), 4)
 
 
+def dibujar_linea_punteada(surf, p0, p1, color, grosor=5, largo_guion=18,
+                           largo_hueco=12):
+    """Dibuja una línea recta punteada entre dos puntos.
+
+    Parámetros:
+        surf: superficie pygame donde dibujar.
+        p0, p1: extremos de la línea (x, y) en píxeles.
+        color: color en formato #RRGGBB.
+        grosor: grosor de la línea en píxeles.
+        largo_guion: longitud de cada guion en píxeles.
+        largo_hueco: longitud de cada hueco entre guiones en píxeles.
+    """
+    dx, dy = p1[0] - p0[0], p1[1] - p0[1]
+    longitud = math.hypot(dx, dy)
+    if longitud == 0:
+        return
+    ux, uy = dx / longitud, dy / longitud
+    recorrido = 0.0
+    while recorrido < longitud:
+        fin = min(recorrido + largo_guion, longitud)
+        x0 = p0[0] + ux * recorrido
+        y0 = p0[1] + uy * recorrido
+        x1 = p0[0] + ux * fin
+        y1 = p0[1] + uy * fin
+        pygame.draw.line(surf, _color(color), (x0, y0), (x1, y1), grosor)
+        recorrido = fin + largo_hueco
+
+
 def bezier(p0, p1, p2, n=40):
     """Devuelve n puntos de una curva de Bézier cuadrática.
 
@@ -450,8 +478,101 @@ def escena_eclipse(surf, t, tg):
     pie(surf, "La Luna tapa el Sol…\ny aparecen las estrellas de al lado.")
 
 
+def geometria_estrellas():
+    """Devuelve la geometría corregida del diagrama de las estrellas.
+
+    Física que fija el dibujo: el rayo sale de la posición VERDADERA de
+    la estrella, se curva hacia el Sol al rozar su limbo y llega a la
+    Tierra; la posición APARENTE es la que se obtiene prolongando hacia
+    atrás, en línea recta, el tramo final del rayo, y queda MÁS ALEJADA
+    del Sol que la verdadera (la gravedad desplaza la imagen aparente
+    hacia afuera del Sol, no hacia adentro). Por eso la aparente se ve
+    también más separada del Sol que la verdadera desde la Tierra.
+
+    Devuelve:
+        Dict con el centro y el radio del Sol eclipsado, la posición
+        verdadera (círculo rojo), la posición aparente (estrella
+        dorada), la Tierra, el codo donde el tramo curvo se vuelve
+        recto, los puntos del rayo (curvo hasta el codo y recto desde
+        ahí hasta la Tierra) y el extremo de la prolongación punteada
+        hacia atrás del tramo final, que pasa por la aparente.
+    """
+    centro_sol = (ANCHO // 2, 700)
+    radio_sol = 190
+    # Posición verdadera: junto al limbo del Sol (a 288 px de su centro).
+    verdadera = (270, 600)
+    # La Tierra, abajo a la derecha; el rayo termina en su borde superior.
+    tierra = (830, 1460)
+    llegada = (830, 1420)
+    # Codo: fin del tramo curvo e inicio del tramo final recto.
+    codo = (540, 1050)
+    # Tramo curvo: de la verdadera al codo, rozando el limbo sin cruzarlo
+    # (los puntos de paso quedan a 205 px o más del centro del Sol).
+    curva = curva_suave([verdadera, (360, 800), (430, 900), codo])
+    # Tramo final recto: del codo a la Tierra, sin curvar (así su
+    # prolongación hacia atrás es una única recta bien definida).
+    recto = []
+    for i in range(13):
+        s = i / 12.0
+        recto.append((int(codo[0] + (llegada[0] - codo[0]) * s),
+                      int(codo[1] + (llegada[1] - codo[1]) * s)))
+    puntos_rayo = curva + recto[1:]
+    # Dirección unitaria del tramo final (del codo a la Tierra).
+    dx, dy = llegada[0] - codo[0], llegada[1] - codo[1]
+    norma = math.hypot(dx, dy)
+    ux, uy = dx / norma, dy / norma
+    # Posición aparente: sobre la prolongación recta del tramo final
+    # hacia atrás, a 600 px del codo; queda a 390 px del centro del Sol,
+    # más lejos que la verdadera (288 px).
+    aparente = (int(codo[0] - 600 * ux), int(codo[1] - 600 * uy))
+    # La prolongación punteada sigue un poco más allá de la aparente.
+    fin_prolongacion = (int(codo[0] - 670 * ux), int(codo[1] - 670 * uy))
+    return {
+        "centro_sol": centro_sol,
+        "radio_sol": radio_sol,
+        "verdadera": verdadera,
+        "aparente": aparente,
+        "tierra": tierra,
+        "llegada": llegada,
+        "codo": codo,
+        "puntos_rayo": puntos_rayo,
+        "fin_prolongacion": fin_prolongacion,
+    }
+
+
+def dibujar_leyenda_estrellas(surf):
+    """Dibuja la leyenda de la escena de las estrellas, con su marca.
+
+    Parámetros:
+        surf: superficie pygame donde dibujar.
+    Devuelve:
+        None.
+    """
+    # Cada rótulo lleva a su izquierda la misma marca que en el diagrama:
+    # anillo rojo para la posición verdadera, estrella dorada para la
+    # aparente. La marca se coloca midiendo el ancho real del texto.
+    fuente = cargar_fuente(36)
+    for texto, color, y, es_verdadera in [
+            ("DONDE DEBERÍAN ESTAR", ROJO, 1150, True),
+            ("DONDE SE VIERON", AMARILLO, 1240, False)]:
+        x_centro = 360
+        ancho = fuente.size(texto)[0]
+        x_marca = x_centro - ancho // 2 - 44
+        y_marca = y + 18
+        if es_verdadera:
+            pygame.draw.circle(surf, _color(ROJO), (x_marca, y_marca), 15, 4)
+        else:
+            dibujar_estrella(surf, x_marca, y_marca, 18, AMARILLO)
+        dibujar_texto(surf, texto, 36, color, x_centro, y, 700, 1.2)
+
+
 def escena_estrellas(surf, t, tg):
     """Eclipse total: las estrellas junto al Sol se ven fuera de lugar.
+
+    El rayo sale de la posición verdadera (círculo rojo, junto al
+    limbo), roza el Sol y llega a la Tierra; la estrella dorada marca
+    la posición aparente, sobre la prolongación punteada del tramo
+    final, más alejada del Sol que la verdadera.
 
     Parámetros:
         surf: superficie pygame donde dibujar.
@@ -462,6 +583,7 @@ def escena_estrellas(surf, t, tg):
     cabecera(surf)
     dibujar_texto(surf, "LAS ESTRELLAS ESTABAN\nFUERA DE LUGAR", 72, BLANCO,
                   ANCHO // 2, 150, 960, 1.1)
+    geo = geometria_estrellas()
     # Sol eclipsado con corona, arriba; campo de estrellas alrededor.
     dibujar_luna(surf, ANCHO // 2, 700, 190, con_corona=True)
     import random
@@ -470,20 +592,24 @@ def escena_estrellas(surf, t, tg):
         ex = azar.randint(70, ANCHO - 70)
         ey = azar.randint(420, 1400)
         if math.hypot(ex - ANCHO // 2, ey - 700) > 260 and not (100 < ex < 620 and 1100 < ey < 1300):
-            dibujar_estrella(surf, ex, ey, azar.randint(5, 9), SUAVE)
-    # La estrella protagonista: posición real (hueca) y posición aparente.
-    x_real, y_real = 270, 1010
-    x_ap, y_ap = 350, 950
-    pygame.draw.circle(surf, _color(ROJO), (x_real, y_real), 26, 4)
-    dibujar_estrella(surf, x_ap, y_ap, 26, AMARILLO)
-    dibujar_texto(surf, "ESTRELLA", 40, AMARILLO, 230, 880, 300, 1.1)
-    # El rayo llega torcido desde la estrella aparente hasta la Tierra.
-    puntos = bezier((x_ap, y_ap), (ANCHO // 2, 700), (830, 1420))
-    dibujar_rayo_curvo(surf, puntos, AMARILLO, 7)
+            # Sin estrellas de fondo encima de las dos protagonistas.
+            if (math.hypot(ex - geo["verdadera"][0], ey - geo["verdadera"][1]) > 70
+                    and math.hypot(ex - geo["aparente"][0], ey - geo["aparente"][1]) > 70):
+                dibujar_estrella(surf, ex, ey, azar.randint(5, 9), SUAVE)
+    # Prolongación punteada del tramo final hacia atrás: la recta que el
+    # observador prolonga con la vista y en cuyo extremo está la aparente.
+    dibujar_linea_punteada(surf, geo["codo"], geo["fin_prolongacion"],
+                           AMARILLO, 5)
+    # El rayo sale de la verdadera, roza el Sol y llega a la Tierra.
+    dibujar_rayo_curvo(surf, geo["puntos_rayo"], AMARILLO, 7)
+    # La verdadera es un anillo rojo hueco; la aparente, una estrella
+    # dorada sobre la prolongación punteada.
+    pygame.draw.circle(surf, _color(ROJO), geo["verdadera"], 26, 4)
+    dibujar_estrella(surf, geo["aparente"][0], geo["aparente"][1], 26,
+                     AMARILLO)
     dibujar_tierra(surf, 830, 1460, 55)
     dibujar_texto(surf, "TIERRA", 40, BLANCO, 830, 1530, 300, 1.1)
-    dibujar_texto(surf, "DONDE DEBERÍAN ESTAR", 36, ROJO, 300, 1150, 500, 1.2)
-    dibujar_texto(surf, "DONDE SE VIERON", 36, AMARILLO, 350, 1240, 500, 1.2)
+    dibujar_leyenda_estrellas(surf)
     pie(surf, "Su luz roza el Sol y llega torcida.")
 
 def escena_numeros(surf, t, tg):
