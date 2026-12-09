@@ -96,7 +96,6 @@ Medidas posteriores: el equipo del Observatorio Lick en el eclipse de
 6. Titulares: *The Times*, Londres, 7 de noviembre de 1919,
    «REVOLUTION IN SCIENCE. NEW THEORY OF THE UNIVERSE. NEWTONIAN IDEAS
    OVERTHROWN.»; *New York Times*, 10 de noviembre de 1919,
-   «LIGHTS ALL ASKEW IN THE HEAVENS / EINSTEIN THEORY TRIUMPHS».
    Se citan en inglés solo como documento histórico.
 
 ## Supuestos y límites

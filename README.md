@@ -1,8 +1,7 @@
 # Eclipse 1919 — versión Reox Lab
 
 Animación 2D (pygame, sin OpenFOAM: aquí no hay flujo que simular) del
-reel de @physicsgene «Light has no mass. So why does gravity bend it?»
-(Instagram DfdMfQKxWV8, 7 nov 2026).
+(, 7 nov 2026).
 
 ## El vídeo
 
@@ -76,7 +75,3 @@ reel-DfdMfQKxWV8.json        datos del reel original (referencia)
 
 ## Licencia y crédito
 
-Inspirado en el reel de @physicsgene. Marca Reox Lab: vino #80001E,
-dorado #CCA757, carbón #131315, Montserrat, «Ciencia y tecnología sin
-humo». Todo en español y en sistema métrico; los titulares de 1919 se
-citan en inglés solo como documento histórico.
