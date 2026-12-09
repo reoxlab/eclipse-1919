@@ -57,7 +57,6 @@ src/eclipse_1919/fisica.py   números (θ = 4GM/c²R) y textos en pantalla
 render/video_pygame.py       animación 2D headless + ffmpeg (imageio)
 tests/                       tests de física, texto y render
 docs/modelo.md               física, números verificados con fuentes, supuestos
-reel-DfdMfQKxWV8.json        datos del reel original (referencia)
 ```
 
 ## Desviaciones respecto al encargo
